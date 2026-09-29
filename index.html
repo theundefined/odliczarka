@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odliczarka</title>
+  <meta name="description" content="Własne liczniki dni, godzin i godzin roboczych do ważnych chwil. Dane zostają w Twojej przeglądarce.">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#f4f3ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-title" content="Odliczarka">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="page">
+    <header class="page-head">
+      <h1><a href="./" id="home-link">Odliczarka</a></h1>
+      <div class="head-actions">
+        <button type="button" id="install-btn" class="btn btn-ghost" hidden>Zainstaluj</button>
+        <button type="button" id="new-btn" class="btn btn-ghost" hidden>+ Nowy licznik</button>
+      </div>
+    </header>
+
+    <!-- Lista własnych liczników (pokazywany jest jeden naraz) -->
+    <nav id="switcher" class="switcher" aria-label="Twoje liczniki" hidden></nav>
+
+    <!-- Formularz licznika -->
+    <section id="editor" class="card" hidden>
+      <h2 id="editor-title">Nowy licznik</h2>
+      <p class="muted" id="editor-intro">Liczniki zostają tylko w tej przeglądarce (localStorage). Nic nie jest wysyłane na serwer.</p>
+      <form id="counter-form" novalidate>
+        <label class="field">
+          <span>Nazwa</span>
+          <input type="text" name="name" maxlength="60" placeholder="np. Urlop" autocomplete="off" required>
+        </label>
+        <div class="grid-2">
+          <label class="field">
+            <span>Data</span>
+            <input type="date" name="date" required>
+          </label>
+          <label class="field">
+            <span>Godzina</span>
+            <input type="time" name="time" step="60" required>
+            <small class="muted">00:00 — od samego początku dnia</small>
+          </label>
+        </div>
+
+        <label class="switch">
+          <input type="checkbox" name="workEnabled">
+          <span>Licz też dni i godziny robocze</span>
+        </label>
+
+        <div id="work-fields" class="work-fields" hidden>
+          <fieldset class="field">
+            <legend>Dni pracy</legend>
+            <div class="chips" id="work-days">
+              <label><input type="checkbox" name="workDay" value="1"><span>Pn</span></label>
+              <label><input type="checkbox" name="workDay" value="2"><span>Wt</span></label>
+              <label><input type="checkbox" name="workDay" value="3"><span>Śr</span></label>
+              <label><input type="checkbox" name="workDay" value="4"><span>Cz</span></label>
+              <label><input type="checkbox" name="workDay" value="5"><span>Pt</span></label>
+              <label><input type="checkbox" name="workDay" value="6"><span>Sb</span></label>
+              <label><input type="checkbox" name="workDay" value="0"><span>Nd</span></label>
+            </div>
+          </fieldset>
+          <div class="grid-2">
+            <label class="field">
+              <span>Praca od</span>
+              <input type="time" name="workStart" step="60">
+            </label>
+            <label class="field">
+              <span>Praca do</span>
+              <input type="time" name="workEnd" step="60">
+            </label>
+          </div>
+          <label class="switch">
+            <input type="checkbox" name="skipHolidays">
+            <span>Pomijaj polskie święta ustawowe</span>
+          </label>
+        </div>
+
+        <ul id="form-errors" class="errors" role="alert"></ul>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Zapisz</button>
+          <button type="button" id="cancel-btn" class="btn btn-ghost" hidden>Anuluj</button>
+          <button type="button" id="delete-btn" class="btn btn-danger" hidden>Usuń licznik</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Widok licznika -->
+    <section id="view" hidden>
+      <div id="shared-banner" class="card shared-banner" hidden>
+        <p id="shared-text"></p>
+        <div class="actions">
+          <button type="button" id="add-shared-btn" class="btn btn-primary">Dodaj do moich liczników</button>
+          <button type="button" id="open-owned-btn" class="btn btn-primary" hidden>Przejdź do niego</button>
+          <button type="button" id="close-shared-btn" class="btn btn-ghost" hidden>Zamknij</button>
+        </div>
+      </div>
+
+      <div class="card hero">
+        <p class="hero-label" id="counter-name"></p>
+        <p class="hero-value"><span id="hero-number"></span> <span id="hero-unit" class="hero-unit"></span></p>
+        <p class="hero-sub" id="hero-sub"></p>
+        <p class="countdown" id="countdown" aria-live="off"></p>
+      </div>
+
+      <div class="tiles" id="tiles">
+        <div class="card tile">
+          <p class="tile-label">Godziny</p>
+          <p class="tile-value" id="calendar-hours"></p>
+          <p class="tile-sub">kalendarzowe, do chwili docelowej</p>
+        </div>
+        <div class="card tile" data-work>
+          <p class="tile-label">Dni robocze</p>
+          <p class="tile-value" id="working-days"></p>
+          <p class="tile-sub" id="working-days-sub"></p>
+        </div>
+        <div class="card tile" data-work>
+          <p class="tile-label">Czas pracy</p>
+          <p class="tile-value tile-counter" id="working-hours"></p>
+          <p class="tile-sub" id="working-hours-sub"></p>
+        </div>
+      </div>
+
+      <div class="actions view-actions">
+        <button type="button" id="share-btn" class="btn btn-ghost">Udostępnij</button>
+        <button type="button" id="edit-btn" class="btn btn-ghost">Edytuj</button>
+      </div>
+      <div id="share-box" class="card share-box" hidden>
+        <label class="field">
+          <span>Link do udostępnienia</span>
+          <input type="text" id="share-url" readonly>
+        </label>
+        <p class="muted" id="share-status" role="status"></p>
+      </div>
+    </section>
+
+    <p class="footnote muted" id="footnote">
+      Termin jest liczony w strefie czasowej tej przeglądarki. Godziny robocze liczą tylko wybrane dni
+      tygodnia i przedział godzin pracy — dziś tylko to, co jeszcze nie minęło, a w dniu docelowym tylko
+      pracę przed godziną docelową.
+      <button type="button" id="clear-btn" class="link-btn" hidden>Usuń wszystkie liczniki</button>
+    </p>
+
+    <div id="install-hint" class="card install-hint" hidden>
+      <p><strong>Dodaj do ekranu głównego</strong></p>
+      <p class="muted" id="install-hint-text"></p>
+      <button type="button" id="install-hint-close" class="link-btn">Nie pokazuj więcej</button>
+    </div>
+  </main>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
