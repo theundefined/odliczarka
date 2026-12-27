@@ -44,15 +44,17 @@
     try { return localStorage.getItem(ACTIVE_KEY); } catch (e) { return null; }
   }
 
+  /** Zapisuje stan; nieudany zapis pokazuje ostrzeżenie w widoku licznika. */
   function persist() {
+    var ok = true;
     try {
       localStorage.setItem(COUNTERS_KEY, JSON.stringify(state.counters));
       if (state.activeId) localStorage.setItem(ACTIVE_KEY, state.activeId);
       else localStorage.removeItem(ACTIVE_KEY);
-      return true;
     } catch (e) {
-      return false;
+      ok = false;
     }
+    $("save-warning").hidden = ok;
   }
 
   function clearStorage() {
@@ -159,7 +161,7 @@
 
   function route() {
     readHash();
-    if (state.shared || state.counters.length) showView();
+    if (state.shared || state.sharedInvalid || state.counters.length) showView();
     else showEditor(null);
   }
 
@@ -261,9 +263,7 @@
       state.counters.push(c);
     }
     state.activeId = c.id;
-    if (!persist()) {
-      showErrors(["Nie udało się zapisać w przeglądarce (tryb prywatny?). Licznik zniknie po odświeżeniu strony."]);
-    }
+    persist();
     clearHash();
     showView();
   });
