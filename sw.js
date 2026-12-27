@@ -7,7 +7,7 @@
  * API), dlatego usuwamy wyłącznie własne, nieaktualne cache z prefiksem.
  */
 var PREFIX = "odliczarka-";
-var CACHE = PREFIX + "v1";
+var CACHE = PREFIX + "v2";
 var ASSETS = [
   "./",
   "index.html",

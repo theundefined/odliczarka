@@ -44,7 +44,7 @@
     try { return localStorage.getItem(ACTIVE_KEY); } catch (e) { return null; }
   }
 
-  /** Zapisuje stan; nieudany zapis pokazuje ostrzeżenie w widoku licznika. */
+  /** Zapisuje stan; nieudany zapis pokazuje ostrzeżenie. Zwraca false, gdy się nie udał. */
   function persist() {
     var ok = true;
     try {
@@ -55,6 +55,12 @@
       ok = false;
     }
     $("save-warning").hidden = ok;
+    return ok;
+  }
+
+  /** Na telefonie strona bywa przewinięta w dół, a ostrzeżenie jest na górze. */
+  function revealSaveWarning() {
+    $("save-warning").scrollIntoView({ block: "center" });
   }
 
   function clearStorage() {
@@ -263,9 +269,10 @@
       state.counters.push(c);
     }
     state.activeId = c.id;
-    persist();
+    var saved = persist();
     clearHash();
     showView();
+    if (!saved) revealSaveWarning();
   });
 
   /** Przycisk wymagający dwóch kliknięć (zamiast okna confirm()). */
@@ -284,8 +291,9 @@
     armed(this, "Na pewno usunąć?", function () {
       state.counters = state.counters.filter(function (c) { return c.id !== state.editingId; });
       if (state.activeId === state.editingId) state.activeId = state.counters.length ? state.counters[0].id : null;
-      persist();
+      var saved = persist();
       route();
+      if (!saved) revealSaveWarning();
     });
   });
 
@@ -363,9 +371,10 @@
     c.id = newId();
     state.counters.push(c);
     state.activeId = c.id;
-    persist();
+    var saved = persist();
     clearHash();
     showView();
+    if (!saved) revealSaveWarning();
   });
   $("open-owned-btn").addEventListener("click", function () {
     var owned = state.shared && ownedCopyOf(state.shared);

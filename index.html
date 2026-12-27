@@ -28,6 +28,9 @@
     <!-- Lista własnych liczników (pokazywany jest jeden naraz) -->
     <nav id="switcher" class="switcher" aria-label="Twoje liczniki" hidden></nav>
 
+    <!-- Poza widokami, żeby było widać też po usunięciu ostatniego licznika -->
+    <p id="save-warning" class="card errors" role="alert" hidden>Nie udało się zapisać w przeglądarce (tryb prywatny?). Zmiany znikną po odświeżeniu strony.</p>
+
     <!-- Formularz licznika -->
     <section id="editor" class="card" hidden>
       <h2 id="editor-title">Nowy licznik</h2>
@@ -94,8 +97,6 @@
 
     <!-- Widok licznika -->
     <section id="view" hidden>
-      <p id="save-warning" class="card errors" role="alert" hidden>Nie udało się zapisać w przeglądarce (tryb prywatny?). Zmiany znikną po odświeżeniu strony.</p>
-
       <div id="shared-banner" class="card shared-banner" hidden>
         <p id="shared-text"></p>
         <div class="actions">
